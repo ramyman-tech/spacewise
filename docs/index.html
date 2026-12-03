@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spacewise — free up iCloud storage on your Mac</title>
+  <meta name="description" content="A free, open-source Mac app that shows what fills your iCloud storage — every photo, video and Messages attachment, sorted by size — and helps you free up space. Private: everything stays on your Mac.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Spacewise">
+  <meta property="og:description" content="See what fills your iCloud storage, decide what to keep, and free up space. Free and open source for macOS.">
+  <meta property="og:image" content="https://ramyman-tech.github.io/spacewise/assets/img/library-light.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <picture>
+        <source srcset="assets/img/icon-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/icon.png" alt="" width="28" height="28">
+      </picture>
+      Spacewise
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="hide-sm" href="#features">Features</a>
+      <a class="hide-sm" href="#privacy">Privacy</a>
+      <a href="docs.html">Docs</a>
+      <a href="https://github.com/ramyman-tech/spacewise">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero wrap">
+    <picture>
+      <source srcset="assets/img/icon-dark.png" media="(prefers-color-scheme: dark)">
+      <img class="hero-icon" src="assets/img/icon.png" alt="Spacewise app icon" width="132" height="132">
+    </picture>
+    <p class="hero-name">Spacewise</p>
+    <h1>Find what's filling<br>your iCloud.</h1>
+    <p class="lede">Every photo, video and Messages attachment, sorted by size. Decide what to keep, and free up space in minutes. A free, private Mac app.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="https://github.com/ramyman-tech/spacewise/releases/latest">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12"/></svg>
+        Download for Mac
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/ramyman-tech/spacewise">View on GitHub</a>
+    </div>
+    <p class="meta">Free and open source · macOS 14 Sonoma or later · <a href="#get">One-line install</a></p>
+
+    <div class="window hero-shot">
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Spacewise — Photos Library</span></div>
+      <picture>
+        <source srcset="assets/img/library-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/library-light.png" alt="The library list, sorted by size, with a sidebar of kinds, decisions and source apps, and filter buttons for kind, source, location, people, date and storage." width="1440" height="860">
+      </picture>
+    </div>
+  </div>
+
+  <section class="soft" id="why">
+    <div class="wrap center">
+      <p class="eyebrow">Why it exists</p>
+      <h2>Storage full. No idea why.</h2>
+      <p class="section-lede">Photos sorts by date, not size, and Messages hides its attachments inside conversations. So a handful of long videos and forwarded clips can quietly use more space than thousands of photos.</p>
+      <div class="stats">
+        <div class="stat"><b>Biggest first</b><span>The whole library, sorted by size, in one list</span></div>
+        <div class="stat"><b>Both halves</b><span>Photos and Messages, the two big users of iCloud</span></div>
+        <div class="stat"><b>Nothing uploaded</b><span>Reads a copy of your library on your own Mac</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow">Features</p>
+        <h2>Everything you need to clean up.</h2>
+        <p class="section-lede">Built to feel at home on a Mac: a sidebar, quick filters, keyboard shortcuts, and light and dark mode.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="ico" style="background:var(--video)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h6"/></svg></div>
+          <h3>Sorted by size</h3>
+          <p>Kind, length, date, source app, where it's stored, place and people, for every item. Sort by any column.</p>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg></div>
+          <h3>Filters that stack</h3>
+          <p>Kind, source app, country, state or town, people, dates, on this Mac or iCloud only. Pick several of each.</p>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:#ffb800"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.8L17 19l-5-3-5 3 1.5-5.9L4 9.3l5.8-.7z"/></svg></div>
+          <h3>Save Space</h3>
+          <p>Suggestions for duplicates, big and old videos, slo-mo, old screenshots and more, with how much each frees.</p>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3.1-6.3"/><path d="M8.5 12l2.5 2.5 8-8"/></svg></div>
+          <h3>Download, Keep, Delete</h3>
+          <p>Mark items with one click or <kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd>. Your choices are saved as you go.</p>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:#34c759"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+          <h3>Messages in iCloud</h3>
+          <p>The attachments iCloud counts under Messages, by conversation, file and year, so you know where to delete.</p>
+        </div>
+        <div class="card">
+          <div class="ico" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <h3>Private by design</h3>
+          <p>No account, no tracking, no uploads. It reads a temporary copy of the database and never edits it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft">
+    <div class="wrap">
+      <div class="feature">
+        <div class="feature-text">
+          <p class="eyebrow">Save Space</p>
+          <h3>See how much you could free, before you delete anything.</h3>
+          <p>Suggestions add up the space for you and never count an item twice. Review a group in the main list, or mark it all for deletion in one click.</p>
+          <ul class="ticks">
+            <li>Duplicates, big videos, old videos, slo-mo and time-lapse</li>
+            <li>Old screenshots, very large photos, accidental clips</li>
+            <li>Photos and videos saved from WhatsApp and other chats</li>
+            <li>The biggest video groups by place, month, day or person</li>
+            <li>Every threshold is yours to change in Settings</li>
+          </ul>
+        </div>
+        <div class="window">
+          <picture>
+            <source srcset="assets/img/save-space-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/save-space-light.png" alt="Save Space: suggestion cards such as Old videos, Saved from chat apps, Big videos and Old screenshots, each with its size and a Review button." loading="lazy" width="1180" height="860">
+          </picture>
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div class="feature-text">
+          <p class="eyebrow">Messages in iCloud</p>
+          <h3>The other half of your iCloud storage.</h3>
+          <p>Photos and videos sent in Messages are stored apart from your Photos library, which is why they never show up in Photos. Here they're ranked by conversation, file and year.</p>
+          <ul class="ticks">
+            <li>Biggest conversations first, with videos and photos split out</li>
+            <li>Shows who sent each file and when, to the minute</li>
+            <li>iCloud links are listed apart from real attachments</li>
+            <li>Opens the conversation in Messages so you can delete there</li>
+          </ul>
+        </div>
+        <div class="window">
+          <picture>
+            <source srcset="assets/img/messages-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/messages-light.png" alt="Messages in iCloud: conversations ranked by the size of their attachments, with videos and photos in separate columns." loading="lazy" width="1180" height="430">
+          </picture>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow">Filters</p>
+        <h2>Narrow it down in seconds.</h2>
+        <p class="section-lede">Every filter is a checklist with counts and sizes, so you see the effect before you click. Filters combine with each other and with the sidebar.</p>
+      </div>
+      <div class="trio">
+        <figure>
+          <div class="pop"><img src="assets/img/filter-kind.png" alt="Kind filter: Photos, Live Photos, Videos, Slo-mo, Time-lapse, Screenshots and Panoramas, with counts and sizes." loading="lazy" width="320" height="305"></div>
+          <figcaption>Kind, with All Photos and All Videos shortcuts</figcaption>
+        </figure>
+        <figure>
+          <div class="pop"><img src="assets/img/filter-places.png" alt="Location filter: countries that expand into states and towns, with counts and sizes." loading="lazy" width="400" height="460"></div>
+          <figcaption>Location: whole countries, or down to a town</figcaption>
+        </figure>
+        <figure>
+          <div class="pop"><img src="assets/img/filter-sources.png" alt="Source filter: the apps that saved items, such as Camera, WhatsApp and AirDrop, with a Chat Apps shortcut." loading="lazy" width="360" height="440"></div>
+          <figcaption>Source: the app that saved each item</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft" id="how">
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow">How it works</p>
+        <h2>Three steps to a lighter library.</h2>
+        <p class="section-lede">Nothing changes in your library until you say so, and deleted items stay in Recently Deleted for 30 days.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Open your library</h3><p>Pick your Photos library. The app reads a copy of its database, so Photos can stay open.</p></div>
+        <div class="step"><h3>Decide</h3><p>Filter, sort and preview. Mark what to download, keep or delete, or follow a Save Space suggestion.</p></div>
+        <div class="step"><h3>Act</h3><p>Export the originals you want, make review albums in Photos, then move the rest to Recently Deleted.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <div class="feature">
+        <div class="feature-text">
+          <p class="eyebrow">Privacy</p>
+          <h3>Your photos never leave your Mac.</h3>
+          <p>There's no server behind this app. It has no account, no analytics and no third-party code.</p>
+          <ul class="ticks">
+            <li>Reads a temporary copy of the Photos and Messages databases</li>
+            <li>Never edits either database</li>
+            <li>Changes your library only through Apple's Photos framework, when you ask</li>
+            <li>Goes online only for Apple's place-name lookup, which you start</li>
+            <li>Open source, so anyone can check</li>
+          </ul>
+        </div>
+        <div class="flow" role="img" aria-label="Your Photos and Messages databases are copied to a temporary folder on your Mac and read there. Nothing is sent to a server.">
+          <div class="flow-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
+            <b>Photos &amp; Messages</b><span>Your databases, left untouched</span>
+          </div>
+          <div class="flow-arrow" aria-hidden="true"><span>read-only copy</span></div>
+          <div class="flow-box main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <b>Your Mac</b><span>Sorting, filters and suggestions all run here</span>
+          </div>
+          <div class="flow-arrow no" aria-hidden="true"><span>no uploads</span></div>
+          <div class="flow-box muted">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M4 4l16 16"/></svg>
+            <b>Any server</b><span>There isn't one</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft" id="get">
+    <div class="wrap">
+      <div class="center">
+        <p class="eyebrow">Get started</p>
+        <h2>Free, now and always.</h2>
+        <p class="section-lede">No account, no subscription, and no Apple developer account needed.</p>
+      </div>
+      <div class="start">
+        <div class="card">
+          <h3>Install in one line</h3>
+          <p>Paste into Terminal. It downloads the latest release, checks its signature and opens it, with no security warning. Run it again to update.</p>
+<pre class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ramyman-tech/spacewise/main/install.sh | bash</code></pre>
+        </div>
+        <div class="card">
+          <h3>Download or build</h3>
+          <p>Prefer a zip? Get the <a href="https://github.com/ramyman-tech/spacewise/releases/latest">latest release</a>; the first time, click <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security. Or build it from source:</p>
+<pre><code>git clone https://github.com/ramyman-tech/spacewise.git
+cd spacewise && ./build.sh --install</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="center"><h2>Questions</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Does it delete anything on its own?</summary>
+          <p>No. It only acts when you choose an action, and deleting moves items to Recently Deleted in Photos, where you can get them back for 30 days. Photos asks you to confirm first.</p>
+        </details>
+        <details>
+          <summary>Do I need to download my whole library first?</summary>
+          <p>No. With "Optimize Mac Storage" on, the app still lists everything, because it reads the library's database. Only previews and exports download originals from iCloud.</p>
+        </details>
+        <details>
+          <summary>Why doesn't the Messages total match iCloud?</summary>
+          <p>The app shows the attachments your Mac knows about. iCloud can also count copies and deleted items that no device shows. The <a href="docs.html#messages">docs</a> explain how to check.</p>
+        </details>
+        <details>
+          <summary>Why does macOS say it can't check the app?</summary>
+          <p>Notarizing needs a paid Apple developer account, so releases aren't notarized. Use the one-line install, which checks the signature itself and shows no warning, or click Open Anyway in Privacy &amp; Security once.</p>
+        </details>
+        <details>
+          <summary>Is this made by Apple?</summary>
+          <p>No. It's an independent open-source project, and isn't affiliated with or endorsed by Apple.</p>
+        </details>
+      </div>
+      <p class="center" style="margin-top:32px"><a class="btn btn-ghost" href="docs.html">Read the documentation</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Spacewise contributors · <a href="https://github.com/ramyman-tech/spacewise/blob/main/LICENSE">MIT license</a></span>
+    <span>iCloud, Photos and Messages are trademarks of Apple Inc. Not affiliated with Apple.</span>
+  </div>
+</footer>
+
+<script>
+  // Copy buttons on command boxes.
+  document.querySelectorAll('pre.cmd').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var code = pre.querySelector('code');
+      function done(t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copy'; }, 1800); }
+      function select() {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done('Press ⌘C');
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code.textContent.trim()).then(function () { done('Copied'); }, select);
+      } else { select(); }
+    });
+    pre.appendChild(b);
+  });
+</script>
+</body>
+</html>

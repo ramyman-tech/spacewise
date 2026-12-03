@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation — Spacewise</title>
+  <meta name="description" content="How to install and use Spacewise: open your Photos library, filter and sort by size, follow Save Space suggestions, review Messages attachments and free up iCloud storage.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#doc">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <picture>
+        <source srcset="assets/img/icon-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/icon.png" alt="" width="28" height="28">
+      </picture>
+      Spacewise
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="hide-sm" href="./#features">Features</a>
+      <a href="docs.html" aria-current="page">Docs</a>
+      <a href="https://github.com/ramyman-tech/spacewise">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <nav class="toc" aria-label="On this page">
+    <p>Documentation</p>
+    <ol>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#first-run">First run</a></li>
+      <li><a href="#library">The library</a></li>
+      <li><a href="#filters">Filters</a></li>
+      <li><a href="#decide">Decide</a></li>
+      <li><a href="#act">Act on your choices</a></li>
+      <li><a href="#save-space">Save Space</a></li>
+      <li><a href="#messages">Messages in iCloud</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#build">Build from source</a></li>
+    </ol>
+  </nav>
+
+  <article class="doc" id="doc">
+    <h1>Documentation</h1>
+    <p class="lead">Everything you need to find what's using your iCloud storage and free up space safely.</p>
+
+    <h2 id="install">Install</h2>
+    <p>You need a Mac with <strong>macOS 14 Sonoma or later</strong>, and a Photos library on it. With iCloud Photos, "Optimize Mac Storage" is fine: the app reads the library's database, not the photos themselves.</p>
+    <p>Spacewise is free, and nobody needs an Apple developer account to use it.</p>
+    <h3>One-line install (recommended)</h3>
+    <p>Open Terminal and paste:</p>
+<pre class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ramyman-tech/spacewise/main/install.sh | bash</code></pre>
+    <p>The script downloads the latest release, checks that it's signed with the Spacewise release certificate (and refuses anything else), puts it in Applications and opens it. Run the same line again to update. You can <a href="https://github.com/ramyman-tech/spacewise/blob/main/install.sh">read the script</a> first; it's short.</p>
+    <h3>Download a release</h3>
+    <ol>
+      <li>Download <code>Spacewise.zip</code> from the <a href="https://github.com/ramyman-tech/spacewise/releases/latest">latest release</a>.</li>
+      <li>Unzip it and drag <strong>Spacewise</strong> to your Applications folder.</li>
+      <li>Open it. macOS says it can't check the app for malicious software, because releases aren't notarized by Apple (that needs a paid developer account). Click <strong>Done</strong>.</li>
+      <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to the app's name. Confirm, and the app opens. You only do this once.</li>
+    </ol>
+    <div class="note"><b>Why the one-line install has no warning.</b> macOS checks apps that a browser marked as downloaded from the internet. Downloads made in Terminal aren't marked, so the install script checks the app's signature itself instead.</div>
+    <h3>Or build it yourself</h3>
+    <p>See <a href="#build">Build from source</a>. It takes a minute and needs only Swift.</p>
+
+    <h2 id="first-run">First run</h2>
+    <ol>
+      <li>Click <strong>Open Photos Library…</strong>. The file picker starts in your Pictures folder; choose your library (usually <em>Photos Library</em>). You can also drop a library onto the window.</li>
+      <li>The app copies the library's database to a temporary folder and reads it. A large library takes a few seconds.</li>
+      <li>Next time, the app reopens the same library on its own. Turn that off in <a href="#settings">Settings → General</a>.</li>
+    </ol>
+    <h3>If macOS blocks the library</h3>
+    <p>Photos libraries are protected, so macOS may refuse to let the app read one. Either:</p>
+    <ul>
+      <li><strong>Give the app Full Disk Access:</strong> System Settings → Privacy &amp; Security → Full Disk Access. Turn on Spacewise (add it with <strong>+</strong> if it isn't listed), then quit and reopen the app.</li>
+      <li><strong>Or open a copy:</strong> quit Photos. In Finder, right-click the library → <strong>Show Package Contents</strong> → open the <code>database</code> folder, and copy <code>Photos.sqlite</code> (plus <code>Photos.sqlite-wal</code> and <code>Photos.sqlite-shm</code> if they're there) to your Desktop. Open that copy in the app.</li>
+    </ul>
+    <h3>Permissions the app asks for</h3>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Permission</th><th>When</th><th>Why</th></tr>
+      <tr><td>Photos</td><td>The first time you make an album, export or delete</td><td>Those changes go through Apple's Photos framework.</td></tr>
+      <tr><td>Full Disk Access</td><td>Optional</td><td>To read the Photos library directly, and to read Messages for <a href="#messages">Messages in iCloud</a>.</td></tr>
+      <tr><td>Contacts</td><td>The first time you read Messages</td><td>To show names instead of phone numbers. Without it, conversations show numbers and email addresses.</td></tr>
+    </table>
+    </div>
+
+    <h2 id="library">The library</h2>
+    <figure>
+      <picture>
+        <source srcset="assets/img/library-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/library-light.png" alt="The main window: sidebar on the left, the item list sorted by size on the right." loading="lazy" width="1440" height="860">
+      </picture>
+    </figure>
+    <p>The main window lists every photo and video, biggest first. A bar at the top splits the total into videos, photos and screenshots.</p>
+    <h3>Columns</h3>
+    <ul>
+      <li><strong>Name</strong>, with a heart for favorites and an eye for hidden items.</li>
+      <li><strong>Choice</strong>: buttons to mark Download, Keep or Delete.</li>
+      <li><strong>Kind</strong>: Photo, Live Photo, Video, Slo-mo, Time-lapse, Screenshot or Panorama.</li>
+      <li><strong>Size</strong>, <strong>Length</strong> and <strong>Date</strong>.</li>
+      <li><strong>Source</strong>: the app that saved it, such as Camera, WhatsApp, Messages, AirDrop or a Photos import.</li>
+      <li><strong>Stored</strong>: on this Mac, or only in iCloud.</li>
+      <li><strong>Location</strong> and <strong>People</strong>: the place, and the people you've named in Photos.</li>
+    </ul>
+    <p>Click a column header to sort by it. Right-click a header to show or hide columns, and drag headers to reorder them.</p>
+    <h3>Sidebar</h3>
+    <ul>
+      <li><strong>Library</strong>: all items, or one kind (Photos, Videos, Slo-mo…), with sizes.</li>
+      <li><strong>Suggestions</strong>: <a href="#save-space">Save Space</a>.</li>
+      <li><strong>Other iCloud Storage</strong>: <a href="#messages">Messages in iCloud</a>.</li>
+      <li><strong>Decisions</strong>: everything you've marked, or not yet decided.</li>
+      <li><strong>Sources</strong>: the apps that saved the most. Click <strong>Show All</strong> for the rest.</li>
+    </ul>
+    <h3>Preview and thumbnails</h3>
+    <p>Press <kbd>Space</kbd> or <kbd>⌘I</kbd> to show the preview panel for the selected item, where videos play. Use the <strong>List / Thumbnails</strong> switch in the toolbar (or <kbd>⌘T</kbd>) to show small pictures in the list. Items only in iCloud are downloaded by Photos when you preview them.</p>
+    <h3>Search</h3>
+    <p>The toolbar's search box matches file names, places, people and source apps.</p>
+
+    <h2 id="filters">Filters</h2>
+    <p>The row of buttons under the title narrows the list. Each one opens a checklist with counts and sizes, and they all combine with each other and with the sidebar. <strong>Clear Filters</strong> resets them.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Filter</th><th>What it does</th></tr>
+      <tr><td>Kind</td><td>Pick any mix of kinds. <strong>All Photos</strong> and <strong>All Videos</strong> pick a whole group.</td></tr>
+      <tr><td>Source</td><td>Pick the apps that saved items. <strong>Chat Apps</strong> picks WhatsApp, Messages, Telegram and other chats at once.</td></tr>
+      <tr><td>Location</td><td>Check a whole country, or expand it to pick states and towns. <strong>No place name</strong> finds items without one.</td></tr>
+      <tr><td>People</td><td>Pick people you've named in Photos. <strong>Any of them</strong> finds items with at least one; <strong>All of them together</strong> finds items with every one.</td></tr>
+      <tr><td>Date</td><td>A date range, or a quick pick such as <em>Last 12 months</em> or <em>More than 5 years ago</em>.</td></tr>
+      <tr><td>Stored</td><td>Only items on this Mac, or only items in iCloud.</td></tr>
+      <tr><td>Hide Favorites</td><td>Leaves out everything you've marked as a favorite in Photos.</td></tr>
+    </table>
+    </div>
+    <p>On a page for one kind or one source (for example <em>Videos</em> in the sidebar), its menu shows that choice. Use the other menus to narrow it further, such as WhatsApp videos only.</p>
+    <h3>Place names</h3>
+    <p>Photos stores coordinates. The app turns them into town, state and country names with Apple's place lookup. Places it hasn't looked up yet show as coordinates. Click <strong>Look Up</strong> at the bottom of the Location filter to fetch more. Results are saved on your Mac, and you can clear them in <a href="#settings">Settings → Privacy &amp; Data</a>.</p>
+
+    <h2 id="decide">Decide</h2>
+    <p>Mark each item <strong>Download</strong>, <strong>Keep</strong> or <strong>Delete</strong> with the Choice buttons, the right-click menu or the keyboard:</p>
+    <ul>
+      <li><kbd>⌘1</kbd> Download: keep a copy outside iCloud, for example on a drive.</li>
+      <li><kbd>⌘2</kbd> Keep: leave it alone. Kept items are never suggested again.</li>
+      <li><kbd>⌘3</kbd> Delete: remove it from your library later.</li>
+      <li><kbd>⌘0</kbd> Clear the choice.</li>
+    </ul>
+    <p>Choices work on everything selected, and are saved as you go. The status bar shows how much you've marked to download and delete.</p>
+
+    <h2 id="act">Act on your choices</h2>
+    <p>The <strong>Actions</strong> menu in the toolbar (also the <strong>Choice</strong> menu in the menu bar) does the work. Nothing changes in your library until you use one of these.</p>
+    <h3>Export originals marked Download</h3>
+    <p>Choose a folder, such as one on an external drive. The app saves the original of each item there, including the video part of Live Photos. Photos downloads anything that's only in iCloud first.</p>
+    <h3>Make choice albums in Photos</h3>
+    <p>Creates albums named <em>Size review – Delete</em> and <em>Size review – Download</em> in Photos, so you can look through them there, on any of your devices.</p>
+    <h3>Add to an album</h3>
+    <p><strong>Add Selected to Album…</strong> (<kbd>⇧⌘A</kbd>) or <strong>Add All Shown to Album…</strong> adds items to an existing album, or a new one you name.</p>
+    <h3>Delete items marked Delete</h3>
+    <p>Moves them to <strong>Recently Deleted</strong> in Photos on all your devices. They can be recovered there for 30 days, and Photos asks you to confirm. The space in iCloud is freed when Recently Deleted is emptied, or after the 30 days.</p>
+    <h3>Export the list as CSV</h3>
+    <p>File → <strong>Export List as CSV…</strong> saves every item with its details and your choice, for a spreadsheet.</p>
+
+    <h2 id="save-space">Save Space</h2>
+    <figure>
+      <picture>
+        <source srcset="assets/img/save-space-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/save-space-light.png" alt="Save Space page with suggestion cards." loading="lazy" width="1180" height="860">
+      </picture>
+    </figure>
+    <p>Click <strong>Save Space</strong> in the sidebar (<kbd>⇧⌘R</kbd>). The total at the top counts each item once, even when it fits several suggestions. Favorites and items you've marked Keep are never suggested.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Suggestion</th><th>Finds</th></tr>
+      <tr><td>Duplicates</td><td>Copies with the same size and capture time. Marking keeps one of each (a favorite, if there is one).</td></tr>
+      <tr><td>Big videos</td><td>Videos over 300 MB.</td></tr>
+      <tr><td>Old videos</td><td>Videos over 100 MB from more than 3 years ago.</td></tr>
+      <tr><td>Slo-mo and time-lapse</td><td>High-frame-rate videos, which grow large quickly.</td></tr>
+      <tr><td>Old screenshots</td><td>Screenshots older than 30 days.</td></tr>
+      <tr><td>Very large photos</td><td>Photos over 25 MB, usually RAW, ProRAW or panoramas.</td></tr>
+      <tr><td>Saved from chat apps</td><td>Photos and videos saved from WhatsApp, Messages and other chats.</td></tr>
+      <tr><td>Accidental clips</td><td>Videos shorter than 3 seconds.</td></tr>
+    </table>
+    </div>
+    <p>Each card has <strong>Review</strong>, which shows those items in the main list, and <strong>Mark Delete</strong>, which marks them all (for duplicates, only the extra copies). Below the cards, <strong>Biggest Groups of Videos</strong> adds up your videos by place, month, day or person, such as all the videos from one trip.</p>
+    <p>Change any size or age, or turn suggestions off, in <a href="#settings">Settings → Suggestions</a>.</p>
+
+    <h2 id="messages">Messages in iCloud</h2>
+    <figure>
+      <picture>
+        <source srcset="assets/img/messages-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/messages-light.png" alt="Messages in iCloud: conversations ranked by attachment size." loading="lazy" width="1180" height="430">
+      </picture>
+    </figure>
+    <p>iCloud counts Messages separately from Photos. Photos and videos sent in conversations live there, not in your Photos library, so the rest of the app can't see them. This page reads them from Messages on your Mac.</p>
+    <h3>Turning it on</h3>
+    <ol>
+      <li>Click <strong>Messages in iCloud</strong> in the sidebar (or View → Messages in iCloud, <kbd>⇧⌘M</kbd>).</li>
+      <li>Click <strong>Read Messages</strong>. The first time, macOS blocks it: click <strong>Open Full Disk Access Settings</strong>, turn the app on, then quit and reopen it.</li>
+      <li>Allow Contacts when asked, so conversations show names.</li>
+    </ol>
+    <p>For the full picture, turn on <strong>Messages in iCloud</strong> in Messages on this Mac (Messages → Settings → iMessage) and let it finish syncing.</p>
+    <h3>What you see</h3>
+    <ul>
+      <li><strong>Conversations</strong>: biggest first, with videos and photos split out. Double-click one to see its files.</li>
+      <li><strong>Attachments</strong>: every file with its size, kind, conversation, date and time, sender, and whether it's on this Mac.</li>
+      <li><strong>Years</strong>: how much each year adds up to. Click a year to see its files.</li>
+    </ul>
+    <p>Photos and videos shared as <strong>iCloud links</strong> (from the Photos app in Messages) and link cards are listed apart. They're shown in a chat as a card, aren't stored as Messages attachments, and are left out of the totals. Click <strong>Show links</strong> to include them.</p>
+    <h3>Deleting</h3>
+    <p>The page only reads; Apple doesn't let other apps delete Messages attachments. Right-click a conversation or file and choose <strong>Open in Messages</strong>, then delete there: click the conversation's name → Photos, select, and delete. On iPhone, <strong>Settings → General → iPhone Storage → Messages → Review Large Attachments</strong> lists the biggest files across all conversations. With Messages in iCloud on, deleting on one device deletes everywhere.</p>
+    <div class="note"><b>Why the total may not match iCloud.</b> The page counts what your Mac knows about. iCloud can also hold copies and deleted items that no device shows, so its Messages number can be higher. Your iPhone usually shows less, because it keeps only recent attachments and fetches older ones from iCloud. If the gap is large, Apple Support can look at your iCloud storage from their side.</div>
+
+    <h2 id="settings">Settings</h2>
+    <p>Open Settings with <kbd>⌘,</kbd> or the gear in the toolbar.</p>
+    <ul>
+      <li><strong>General</strong>: the current library, open another, reopen the last one at launch, and the list of recent libraries.</li>
+      <li><strong>Appearance</strong>: System, Light or Dark; the New or Classic layout; thumbnail size; the preview panel; and <strong>Reset Columns</strong>.</li>
+      <li><strong>Suggestions</strong>: turn each Save Space suggestion on or off, and set its size and age.</li>
+      <li><strong>Privacy &amp; Data</strong>: Photos access, Full Disk Access, saved place names, and your choices, with <strong>Export List as CSV…</strong> and <strong>Clear All Choices…</strong>.</li>
+    </ul>
+    <figure class="small">
+      <img src="assets/img/settings-appearance.png" alt="Settings, Appearance tab." loading="lazy" width="560" height="470">
+    </figure>
+    <p>The <strong>Classic layout</strong> (<kbd>⌥⌘L</kbd>) puts summary tiles and filter menus above the list, with Save Space in its own window. Your filters carry over when you switch.</p>
+
+    <h2 id="shortcuts">Keyboard shortcuts</h2>
+    <div class="table-wrap">
+    <table>
+      <tr><th>Keys</th><th>Action</th></tr>
+      <tr><td><kbd>⌘O</kbd></td><td>Open a library or database</td></tr>
+      <tr><td><kbd>⇧⌘O</kbd></td><td>Reopen the last library</td></tr>
+      <tr><td><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></td><td>Mark Download, Keep, Delete</td></tr>
+      <tr><td><kbd>⌘0</kbd></td><td>Clear the choice</td></tr>
+      <tr><td><kbd>Space</kbd> or <kbd>⌘I</kbd></td><td>Show or hide the preview</td></tr>
+      <tr><td><kbd>⌘T</kbd></td><td>Show or hide thumbnails</td></tr>
+      <tr><td><kbd>⇧⌘A</kbd></td><td>Add selected items to an album</td></tr>
+      <tr><td><kbd>⇧⌘R</kbd></td><td>Save Space</td></tr>
+      <tr><td><kbd>⇧⌘M</kbd></td><td>Messages in iCloud</td></tr>
+      <tr><td><kbd>⌥⌘L</kbd></td><td>Classic layout on or off</td></tr>
+      <tr><td><kbd>⌘,</kbd></td><td>Settings</td></tr>
+    </table>
+    </div>
+
+    <h2 id="privacy">Privacy</h2>
+    <ul>
+      <li>Everything happens on your Mac. There's no account, no analytics and no third-party code.</li>
+      <li>The app reads a temporary copy of the Photos and Messages databases, deletes the copy afterwards, and never edits either original.</li>
+      <li>Changes to your library (albums, exports, deleting) go through Apple's Photos framework, only when you ask.</li>
+      <li>The app goes online only for Apple's place-name lookup, which you start. Photos itself downloads originals from iCloud when you preview or export them.</li>
+      <li>What the app keeps on your Mac: your choices and settings, the list of recent libraries, and looked-up place names. Clear them in Settings → Privacy &amp; Data.</li>
+    </ul>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+    <h3>"macOS blocked access"</h3>
+    <p>Give the app Full Disk Access, or open a copied database, as described in <a href="#first-run">First run</a>. After turning Full Disk Access on, quit and reopen the app.</p>
+    <h3>Full Disk Access stopped working after an update</h3>
+    <p>macOS ties the permission to how the app was signed. Releases are always signed with the same certificate, so updating keeps it. If you build the app yourself without a signing certificate, each build counts as a new app: turn the switch off and on again, or build with a certificate (see <a href="#build">Build from source</a>).</p>
+    <h3>Locations show numbers instead of names</h3>
+    <p>Those places haven't been looked up yet. Open the Location filter and click <strong>Look Up</strong>.</p>
+    <h3>The People column is empty</h3>
+    <p>It only shows people you've named in the People album in Photos.</p>
+    <h3>Nothing happens when I click Open in Messages</h3>
+    <p>Messages may need to finish syncing. For a group chat, try <strong>Open Conversation by Participants</strong>.</p>
+    <h3>Something else</h3>
+    <p><a href="https://github.com/ramyman-tech/spacewise/issues">Open an issue on GitHub</a>. Never attach your Photos or Messages database; they're full of personal information.</p>
+
+    <h2 id="build">Build from source</h2>
+    <p>You need Swift: install Xcode from the App Store, or just the Command Line Tools:</p>
+<pre><code>xcode-select --install</code></pre>
+    <p>Then:</p>
+<pre><code>git clone https://github.com/ramyman-tech/spacewise.git
+cd spacewise
+./build.sh --install</code></pre>
+    <ul>
+      <li><code>./build.sh</code> alone leaves the app in <code>build/</code>; <code>--install</code> also copies it to Applications.</li>
+      <li>The light and dark app icon needs <strong>Xcode 26 or later</strong>. Without it the app still builds, with the generic icon.</li>
+      <li>If an <strong>Apple Development</strong> certificate is installed (sign in to Xcode with any Apple ID and it creates one), the build is signed with it, so macOS remembers permissions across rebuilds. Set <code>SIGN_IDENTITY=-</code> to sign ad hoc instead.</li>
+      <li><code>scripts/package.sh</code> builds <code>build/Spacewise.zip</code> for a GitHub release, signed with the release certificate from <code>scripts/make-release-cert.sh</code>. See <em>Making a release</em> in the README.</li>
+    </ul>
+    <p>The app is plain Swift files compiled with <code>swiftc</code>; there's no Xcode project. Start with <code>Sources/Store.swift</code> (the app's state), <code>Reader.swift</code> (reads Photos) and <code>MessagesReader.swift</code> (reads Messages). Pull requests are welcome.</p>
+  </article>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Spacewise contributors · <a href="https://github.com/ramyman-tech/spacewise/blob/main/LICENSE">MIT license</a></span>
+    <span>iCloud, Photos and Messages are trademarks of Apple Inc. Not affiliated with Apple.</span>
+  </div>
+</footer>
+
+<script>
+  // Highlight the section in view in the contents list.
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    if (!('IntersectionObserver' in window) || !links.length) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove('on'); });
+        var a = byId[e.target.id];
+        if (a) a.classList.add('on');
+      });
+    }, { rootMargin: '-72px 0px -70% 0px' });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+  })();
+</script>
+
+<script>
+  // Copy buttons on command boxes.
+  document.querySelectorAll('pre.cmd').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var code = pre.querySelector('code');
+      function done(t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copy'; }, 1800); }
+      function select() {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        done('Press ⌘C');
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code.textContent.trim()).then(function () { done('Copied'); }, select);
+      } else { select(); }
+    });
+    pre.appendChild(b);
+  });
+</script>
+</body>
+</html>

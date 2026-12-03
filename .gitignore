@@ -1,0 +1,19 @@
+# Build output
+build/
+
+# Never commit a Photos or Messages database
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*.photoslibrary/
+
+# macOS and editors
+.DS_Store
+*.swp
+.vscode/
+.idea/
+xcuserdata/
+DerivedData/
