@@ -37,24 +37,32 @@
 
 ## Install
 
-No Apple developer account is needed, and Spacewise is free.
+Spacewise is free, and you don't need an Apple developer account. There are two ways to install it. **Pick one; you don't need both.** Both get you the same app.
 
-### One-line install (recommended)
+| | Option 1: One-line install | Option 2: Download the zip |
+| --- | --- | --- |
+| How | Paste one command into Terminal | Download, unzip, drag to Applications |
+| Security prompt | None | **Open Anyway** once, the first time |
+| Updating | Run the same command again | Download the new zip from Releases |
 
-Paste this into Terminal:
+### Option 1: One-line install (recommended)
+
+Paste this into Terminal and press Return:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ramyman-tech/spacewise/main/install.sh | bash
 ```
 
-It downloads the latest release, checks that it's signed with the Spacewise release certificate, puts it in Applications and opens it. Run the same line again to update. [Read the script](install.sh) first if you like; it's short.
+That's all. It downloads the latest release, checks that it's signed with the Spacewise release certificate, puts it in Applications and opens it. To update later, run the same line again. [Read the script](install.sh) first if you like; it's short.
 
-### Download
+### Option 2: Download the zip
+
+Use this if you'd rather not use Terminal.
 
 1. Download `Spacewise.zip` from the [latest release](https://github.com/ramyman-tech/spacewise/releases/latest), unzip it, and drag **Spacewise** to Applications.
-2. Releases aren't notarized by Apple (that needs a paid developer account), so the first time you open the app macOS says it can't check it. Click **Done**, open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. You only do this once.
+2. Open it. The first time, macOS says it can't check the app, because releases aren't notarized by Apple (that needs a paid developer account). Click **Done**, open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**. You only do this once.
 
-### Build from source
+### For developers: build from source
 
 You need Swift: install Xcode, or the Command Line Tools with `xcode-select --install`. Xcode 26 or later also builds the app icon.
 

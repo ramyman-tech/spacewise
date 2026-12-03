@@ -57,12 +57,21 @@
 
     <h2 id="install">Install</h2>
     <p>You need a Mac with <strong>macOS 14 Sonoma or later</strong>, and a Photos library on it. With iCloud Photos, "Optimize Mac Storage" is fine: the app reads the library's database, not the photos themselves.</p>
-    <p>Spacewise is free, and nobody needs an Apple developer account to use it.</p>
-    <h3>One-line install (recommended)</h3>
-    <p>Open Terminal and paste:</p>
+    <p>Spacewise is free, and nobody needs an Apple developer account to use it. There are two ways to install it. <strong>Pick one; you don't need both.</strong> Both get you the same app.</p>
+    <div class="table-wrap">
+    <table>
+      <tr><th></th><th>Option 1: One-line install</th><th>Option 2: Download the zip</th></tr>
+      <tr><td>How</td><td>Paste one command into Terminal</td><td>Download, unzip, drag to Applications</td></tr>
+      <tr><td>Security prompt</td><td>None</td><td><strong>Open Anyway</strong> once, the first time</td></tr>
+      <tr><td>Updating</td><td>Run the same command again</td><td>Download the new zip from Releases</td></tr>
+    </table>
+    </div>
+    <h3>Option 1: One-line install (recommended)</h3>
+    <p>Open Terminal, paste this and press Return:</p>
 <pre class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/ramyman-tech/spacewise/main/install.sh | bash</code></pre>
-    <p>The script downloads the latest release, checks that it's signed with the Spacewise release certificate (and refuses anything else), puts it in Applications and opens it. Run the same line again to update. You can <a href="https://github.com/ramyman-tech/spacewise/blob/main/install.sh">read the script</a> first; it's short.</p>
-    <h3>Download a release</h3>
+    <p>That's all. The script downloads the latest release, checks that it's signed with the Spacewise release certificate (and refuses anything else), puts it in Applications and opens it. To update later, run the same line again. You can <a href="https://github.com/ramyman-tech/spacewise/blob/main/install.sh">read the script</a> first; it's short.</p>
+    <h3>Option 2: Download the zip</h3>
+    <p>Use this if you'd rather not use Terminal.</p>
     <ol>
       <li>Download <code>Spacewise.zip</code> from the <a href="https://github.com/ramyman-tech/spacewise/releases/latest">latest release</a>.</li>
       <li>Unzip it and drag <strong>Spacewise</strong> to your Applications folder.</li>
@@ -70,7 +79,7 @@
       <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to the app's name. Confirm, and the app opens. You only do this once.</li>
     </ol>
     <div class="note"><b>Why the one-line install has no warning.</b> macOS checks apps that a browser marked as downloaded from the internet. Downloads made in Terminal aren't marked, so the install script checks the app's signature itself instead.</div>
-    <h3>Or build it yourself</h3>
+    <h3>For developers: build it yourself</h3>
     <p>See <a href="#build">Build from source</a>. It takes a minute and needs only Swift.</p>
 
     <h2 id="first-run">First run</h2>
