@@ -277,9 +277,9 @@ struct PrivacySettings: View {
         }
         .formStyle(.grouped)
         .confirmationDialog("Clear every Download, Keep and Delete choice?", isPresented: $confirmClear) {
-            Button("Clear All Choices", role: .destructive) { store.choices = [:] }
+            Button("Clear All Choices", role: .destructive) { store.clearChoices() }
         } message: {
-            Text("This can't be undone.")
+            Text("To get them back, choose Edit → Undo in the main window.")
         }
         .onAppear { photosStatus = PHPhotoLibrary.authorizationStatus(for: .readWrite) }
     }

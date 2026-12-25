@@ -56,7 +56,7 @@
     <p class="lead">Everything you need to find what's using your iCloud storage and free up space safely.</p>
 
     <h2 id="install">Install</h2>
-    <p>You need a Mac with <strong>macOS 14 Sonoma or later</strong>, and a Photos library on it. With iCloud Photos, "Optimize Mac Storage" is fine: the app reads the library's database, not the photos themselves.</p>
+    <p>You need a Mac with <strong>macOS 14 Sonoma or later</strong> (Apple silicon or Intel), and a Photos library on it. With iCloud Photos, "Optimize Mac Storage" is fine: the app reads the library's database, not the photos themselves.</p>
     <p>Spacewise is free, and nobody needs an Apple developer account to use it. There are two ways to install it. <strong>Pick one; you don't need both.</strong> Both get you the same app.</p>
     <div class="table-wrap">
     <table>
@@ -152,7 +152,7 @@
     </div>
     <p>On a page for one kind or one source (for example <em>Videos</em> in the sidebar), its menu shows that choice. Use the other menus to narrow it further, such as WhatsApp videos only.</p>
     <h3>Place names</h3>
-    <p>Photos stores coordinates. The app turns them into town, state and country names with Apple's place lookup. Places it hasn't looked up yet show as coordinates. Click <strong>Look Up</strong> at the bottom of the Location filter to fetch more. Results are saved on your Mac, and you can clear them in <a href="#settings">Settings → Privacy &amp; Data</a>.</p>
+    <p>Photos stores coordinates. The app turns them into town, state and country names with Apple's place lookup. Places it hasn't looked up yet show as coordinates. Click <strong>Look Up</strong> at the bottom of the Location filter to fetch more. If Apple's service can't be reached, the rest stay as coordinates and you can click it again later. Results are saved on your Mac, and you can clear them in <a href="#settings">Settings → Privacy &amp; Data</a>.</p>
 
     <h2 id="decide">Decide</h2>
     <p>Mark each item <strong>Download</strong>, <strong>Keep</strong> or <strong>Delete</strong> with the Choice buttons, the right-click menu or the keyboard:</p>
@@ -162,14 +162,16 @@
       <li><kbd>⌘3</kbd> Delete: remove it from your library later.</li>
       <li><kbd>⌘0</kbd> Clear the choice.</li>
     </ul>
-    <p>Choices work on everything selected, and are saved as you go. The status bar shows how much you've marked to download and delete.</p>
+    <p>Choices work on everything selected, and are saved as you go. <kbd>⌘Z</kbd> takes back the last one, even after marking thousands of items at once or clearing them all. The status bar shows how much you've marked to download and delete.</p>
 
     <h2 id="act">Act on your choices</h2>
     <p>The <strong>Actions</strong> menu in the toolbar (also the <strong>Choice</strong> menu in the menu bar) does the work. Nothing changes in your library until you use one of these.</p>
     <h3>Export originals marked Download</h3>
-    <p>Choose a folder, such as one on an external drive. The app saves the original of each item there, including the video part of Live Photos. Photos downloads anything that's only in iCloud first.</p>
+    <p>Choose a folder, such as one on an external drive. The app saves the original of each item there, including the video part of Live Photos. If you edited an item in Photos, the edited version is saved next to it, with "(edited)" in its name. Photos downloads anything that's only in iCloud first.</p>
+    <p>You can cancel from the status bar. Export to the same folder again to continue: anything already there is skipped, and nothing is ever overwritten. When it's done, the app lists any items it couldn't save and why. To remember what it saved, it keeps a small hidden file, <code>.spacewise-export.json</code>, in that folder.</p>
     <h3>Make choice albums in Photos</h3>
     <p>Creates albums named <em>Size review – Delete</em> and <em>Size review – Download</em> in Photos, so you can look through them there, on any of your devices.</p>
+    <p>If you change your choices later, <strong>Update Choice Albums</strong> appears in the status bar. Click it before deleting anything from the album in Photos: it adds what's new and takes out items you've since decided to keep. Taking an item out of an album doesn't delete it.</p>
     <h3>Add to an album</h3>
     <p><strong>Add Selected to Album…</strong> (<kbd>⇧⌘A</kbd>) or <strong>Add All Shown to Album…</strong> adds items to an existing album, or a new one you name.</p>
     <h3>Delete items marked Delete</h3>
@@ -248,6 +250,7 @@
       <tr><td><kbd>⇧⌘O</kbd></td><td>Reopen the last library</td></tr>
       <tr><td><kbd>⌘1</kbd> <kbd>⌘2</kbd> <kbd>⌘3</kbd></td><td>Mark Download, Keep, Delete</td></tr>
       <tr><td><kbd>⌘0</kbd></td><td>Clear the choice</td></tr>
+      <tr><td><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></td><td>Undo or redo a choice</td></tr>
       <tr><td><kbd>Space</kbd> or <kbd>⌘I</kbd></td><td>Show or hide the preview</td></tr>
       <tr><td><kbd>⌘T</kbd></td><td>Show or hide thumbnails</td></tr>
       <tr><td><kbd>⇧⌘A</kbd></td><td>Add selected items to an album</td></tr>
@@ -289,7 +292,8 @@
 cd spacewise
 ./build.sh --install</code></pre>
     <ul>
-      <li><code>./build.sh</code> alone leaves the app in <code>build/</code>; <code>--install</code> also copies it to Applications.</li>
+      <li><code>./build.sh</code> alone leaves the app in <code>build/</code>; <code>--install</code> also copies it to Applications. It builds for both Apple silicon and Intel; <code>ARCHS=arm64 ./build.sh</code> builds just one, which is quicker.</li>
+      <li><code>./test.sh</code> runs the tests. They use made-up data, never your library.</li>
       <li>The light and dark app icon needs <strong>Xcode 26 or later</strong>. Without it the app still builds, with the generic icon.</li>
       <li>If an <strong>Apple Development</strong> certificate is installed (sign in to Xcode with any Apple ID and it creates one), the build is signed with it, so macOS remembers permissions across rebuilds. Set <code>SIGN_IDENTITY=-</code> to sign ad hoc instead.</li>
       <li><code>scripts/package.sh</code> builds <code>build/Spacewise.zip</code> for a GitHub release, signed with the release certificate from <code>scripts/make-release-cert.sh</code>. See <em>Making a release</em> in the README.</li>

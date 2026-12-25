@@ -22,12 +22,12 @@ func chooseSource(_ store: Store, startAt: URL? = nil, message: String? = nil) {
 func chooseExportFolder(_ store: Store) {
     let p = NSOpenPanel()
     p.title = "Export Originals"
-    p.message = "Full-size originals of the items marked Download are saved here."
+    p.message = "Saves the originals of items marked Download, plus edited versions. Anything already exported here is skipped."
     p.prompt = "Export Here"
     p.canChooseFiles = false
     p.canChooseDirectories = true
     p.canCreateDirectories = true
-    if p.runModal() == .OK, let url = p.url { Task { await store.exportDownloads(to: url) } }
+    if p.runModal() == .OK, let url = p.url { store.startExport(to: url) }
 }
 
 @MainActor
@@ -116,10 +116,11 @@ struct ContentView: View {
             Text("They move to Recently Deleted in Photos on all your devices, and can be recovered there for 30 days. Photos will ask once more.")
         }
         .confirmationDialog("Clear every Download, Keep and Delete choice?", isPresented: $confirmClear) {
-            Button("Clear All Choices", role: .destructive) { store.choices = [:] }
+            Button("Clear All Choices", role: .destructive) { store.clearChoices() }
         }
         .sheet(item: $store.albumTarget) { AddToAlbumView(store: store, target: $0) }
         .focusedSceneValue(\.confirmDelete, $confirmDelete)
+        .marksWithUndo(store)
     }
 
     @ToolbarContentBuilder
@@ -168,7 +169,7 @@ struct ActionsMenu: View {
                 }
                 .disabled(store.visible.isEmpty)
                 Button("Make Choice Albums", systemImage: "rectangle.stack") { Task { await store.makeAlbums() } }
-                    .disabled((store.markedCount(.delete) == 0) && (store.markedCount(.download) == 0))
+                    .disabled(!store.canMakeAlbums)
                 Button("Export Originals Marked Download…", systemImage: "square.and.arrow.down") { chooseExportFolder(store) }
                     .disabled((store.markedCount(.download) == 0))
                 Button("Delete Items Marked Delete…", systemImage: "trash", role: .destructive) { confirmDelete = true }
@@ -537,6 +538,7 @@ struct StatusBar: View {
         HStack(spacing: 8) {
             if store.busy { ProgressView().controlSize(.mini) }
             Text(text).lineLimit(1)
+            StatusActions()
             Spacer()
             let del = store.markedCount(.delete), down = store.markedCount(.download)
             if del > 0 || down > 0 {
@@ -568,6 +570,35 @@ struct StatusBar: View {
         if let s = store.status { return s }
         guard !store.selection.isEmpty else { return "Space to preview · ⌘1 Download · ⌘2 Keep · ⌘3 Delete" }
         return "\(store.selection.count.formatted()) selected · \(formatBytes(store.selectionSize))"
+    }
+}
+
+/// Buttons that belong to what the status line says: stop an export, or bring the albums up to date.
+struct StatusActions: View {
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        if store.exporting {
+            Button("Cancel") { store.cancelExport() }.controlSize(.small)
+        } else if store.albumsStale && !store.busy {
+            Button("Update Choice Albums") { Task { await store.makeAlbums() } }
+                .controlSize(.small)
+                .help("Your choices changed since the “\(Store.albumPrefix)…” albums were made, so they may still hold items you decided to keep.")
+        }
+    }
+}
+
+extension View {
+    /// Lets ⌘Z in this window take back marking.
+    func marksWithUndo(_ store: Store) -> some View { modifier(UndoLink(store: store)) }
+}
+
+private struct UndoLink: ViewModifier {
+    let store: Store
+    @Environment(\.undoManager) private var undoManager
+
+    func body(content: Content) -> some View {
+        content.onChange(of: undoManager, initial: true) { _, m in store.undoManager = m }
     }
 }
 

@@ -20,8 +20,20 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 echo "Compiling…"
-swiftc -O -parse-as-library -target "$(uname -m)-apple-macos14.0" \
-  Sources/*.swift -o "$APP/Contents/MacOS/PhotosBySize" -lsqlite3
+# One app for both Apple silicon and Intel Macs, compiled side by side.
+# ARCHS=arm64 ./build.sh builds just one, which is quicker while working on it.
+ARCHS="${ARCHS:-arm64 x86_64}"
+rm -rf build/arch
+mkdir -p build/arch
+pids=() slices=()
+for a in $ARCHS; do
+  swiftc -O -parse-as-library -target "$a-apple-macos14.0" Sources/*.swift -o "build/arch/$a" -lsqlite3 &
+  pids+=($!)
+  slices+=("build/arch/$a")
+done
+for p in "${pids[@]}"; do wait "$p"; done
+lipo -create "${slices[@]}" -output "$APP/Contents/MacOS/PhotosBySize"
+rm -rf build/arch
 
 cp Info.plist "$APP/Contents/Info.plist"
 
@@ -40,7 +52,10 @@ fi
 # permissions like Full Disk Access across rebuilds. Ad-hoc signing (-) is the fallback,
 # but each ad-hoc build looks like a new app, so those permissions must be granted again.
 IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development/ && !/REVOKED/ {print $2; exit}')}"
-codesign --force ${SIGN_KEYCHAIN:+--keychain "$SIGN_KEYCHAIN"} --sign "${IDENTITY:--}" "$APP"
+# The hardened runtime keeps other software from loading its own code into the app and using
+# the Full Disk Access people gave it. It needs the entitlements to ask for Photos and Contacts.
+codesign --force --options runtime --entitlements Spacewise.entitlements \
+  ${SIGN_KEYCHAIN:+--keychain "$SIGN_KEYCHAIN"} --sign "${IDENTITY:--}" "$APP"
 echo "Built: $PWD/$APP"
 
 if [[ "${1:-}" == "--install" ]]; then

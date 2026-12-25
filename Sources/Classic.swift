@@ -73,9 +73,10 @@ struct ClassicContentView: View {
         }
         .sheet(item: $store.albumTarget) { AddToAlbumView(store: store, target: $0) }
         .confirmationDialog("Clear every Download, Keep and Delete choice?", isPresented: $confirmClear) {
-            Button("Clear All Choices", role: .destructive) { store.choices = [:] }
+            Button("Clear All Choices", role: .destructive) { store.clearChoices() }
         }
         .focusedSceneValue(\.confirmDelete, $confirmDelete)
+        .marksWithUndo(store)
     }
 
     @ToolbarContentBuilder
@@ -111,7 +112,7 @@ struct ClassicContentView: View {
                 Button("Make Choice Albums in Photos", systemImage: "rectangle.stack") {
                     Task { await store.makeAlbums() }
                 }
-                .disabled((store.markedCount(.delete) == 0) && (store.markedCount(.download) == 0))
+                .disabled(!store.canMakeAlbums)
                 Button("Export Originals Marked Download…", systemImage: "square.and.arrow.down") {
                     chooseExportFolder(store)
                 }
@@ -385,6 +386,7 @@ struct ClassicStatusBar: View {
         HStack(spacing: 8) {
             if store.busy || store.filtering { ProgressView().controlSize(.small) }
             Text(text).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            StatusActions()
             Spacer()
             Text("Space or double-click to preview · ⌘1 Download · ⌘2 Keep · ⌘3 Delete · ⌘0 Clear")
                 .font(.caption).foregroundStyle(.tertiary).lineLimit(1)

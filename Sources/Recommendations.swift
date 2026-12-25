@@ -45,11 +45,14 @@ extension Store {
         }
         var dupAll: [MediaItem] = [], dupExtra: [MediaItem] = []
         for g in groups.values where g.count > 1 {
+            // Copies already marked Delete can't be the one that's kept, or every copy could go.
+            let staying = g.filter { choices[$0.id] != .delete }
+            guard !staying.isEmpty else { continue }
             // Keep the best copy: a favorite, then one marked Keep, then one stored on this Mac.
             func score(_ m: MediaItem) -> Int {
                 (m.favorite ? 4 : 0) + (choices[m.id] == .keep ? 2 : 0) + (m.onMac == true ? 1 : 0)
             }
-            let keep = g.max { score($0) < score($1) }!
+            let keep = staying.max { score($0) < score($1) }!
             dupAll += g
             dupExtra += g.filter { $0.id != keep.id && canSuggest($0) }
         }

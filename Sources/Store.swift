@@ -335,6 +335,7 @@ final class Store {
             switch result {
             case .success(let r):
                 stopLookingUpPlaces()
+                undoManager?.removeAllActions(withTarget: self)
                 selection = []
                 sidebar = .all
                 kinds = []
@@ -590,21 +591,34 @@ final class Store {
         String(format: "%.2f,%.2f", lat, lon)
     }
 
+    /// Where the app keeps its files. Tests point it somewhere else.
+    static var supportFolder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Photos by Size", isDirectory: true) // old app name, kept so saved places stay
+
     private static var placeCacheURL: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Photos by Size", isDirectory: true) // old app name, kept so saved places stay
+        let dir = supportFolder
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("places.json")
     }
 
     private static func loadPlaceCache() -> [String: Place] {
         guard let data = try? Data(contentsOf: placeCacheURL) else { return [:] }
-        return (try? JSONDecoder().decode([String: Place].self, from: data)) ?? [:]
+        var cache = (try? JSONDecoder().decode([String: Place].self, from: data)) ?? [:]
+        // Before 1.1, places that failed while offline were saved as blank and never tried again.
+        // Drop the blanks once, so Look Up can ask for them again.
+        if !UserDefaults.standard.bool(forKey: "blankPlacesDropped") {
+            cache = cache.filter { !$0.value.isEmpty }
+            write(cache)
+            UserDefaults.standard.set(true, forKey: "blankPlacesDropped")
+        }
+        return cache
     }
 
-    private func savePlaceCache() {
-        if let data = try? JSONEncoder().encode(placeCache) { try? data.write(to: Store.placeCacheURL) }
+    private static func write(_ cache: [String: Place]) {
+        if let data = try? JSONEncoder().encode(cache) { try? data.write(to: placeCacheURL, options: .atomic) }
     }
+
+    private func savePlaceCache() { Store.write(placeCache) }
 
     /// Fills in names already looked up on an earlier run (no network).
     private func applyPlaceCache(_ list: [MediaItem]) -> [MediaItem] {
@@ -627,56 +641,81 @@ final class Store {
         })
     }
 
+    enum PlaceAnswer { case found(Place), nothingThere, unreachable, failed }
+
+    // Replaced in tests, so they need no network and no waiting.
+    @ObservationIgnored var askForPlace: @MainActor (CLLocation) async -> PlaceAnswer = Store.askAppleMaps
+    @ObservationIgnored var lookupRetryWait = Duration.seconds(60)
+    @ObservationIgnored var lookupPause = Duration.milliseconds(300)
+
+    private static let geocoder = CLGeocoder()
+
+    private static func askAppleMaps(_ loc: CLLocation) async -> PlaceAnswer {
+        do {
+            let m = try await geocoder.reverseGeocodeLocation(loc).first
+            let town = [m?.locality, m?.subLocality, m?.subAdministrativeArea, m?.name]
+                .compactMap { $0 }.first { !$0.isEmpty } ?? ""
+            let place = Place(country: m?.country ?? "", state: m?.administrativeArea ?? "", town: town)
+            return place.isEmpty ? .nothingThere : .found(place)
+        } catch {
+            switch (error as? CLError)?.code {
+            case .geocodeFoundNoResult, .geocodeFoundPartialResult: return .nothingThere
+            case .network: return .unreachable   // offline, or Apple asking to slow down
+            default: return .failed
+            }
+        }
+    }
+
+    /// Asks Apple Maps for the names of places that only have coordinates. Only real answers are
+    /// remembered: when Apple Maps can't be reached it waits, then stops, and the rest can be tried later.
     func lookUpPlaces() {
         guard !geocoding else { return }
         let cells = pendingCells().sorted()
         guard !cells.isEmpty else { return }
         geocoding = true
         geocodeTask = Task { [weak self] in
-            let geocoder = CLGeocoder()
-            var done = 0
-            for key in cells {
-                if Task.isCancelled { break }
-                guard let self else { return }
-                self.status = "Looking up places with Apple Maps… \(done) of \(cells.count)"
+            var done = 0, named = 0
+            var reachable = true
+            cells: for key in cells {
                 let parts = key.split(separator: ",").compactMap { Double($0) }
                 guard parts.count == 2 else { continue }
                 let loc = CLLocation(latitude: parts[0], longitude: parts[1])
                 var attempt = 0
-                while !Task.isCancelled {
-                    do {
-                        let marks = try await geocoder.reverseGeocodeLocation(loc)
-                        let m = marks.first
-                        let town = [m?.locality, m?.subLocality, m?.subAdministrativeArea, m?.name]
-                            .compactMap { $0 }.first { !$0.isEmpty } ?? ""
-                        self.placeCache[key] = Place(country: m?.country ?? "", state: m?.administrativeArea ?? "", town: town)
-                        break
-                    } catch {
-                        let code = (error as NSError).code
-                        if code == CLError.network.rawValue && attempt < 5 {
-                            // Apple throttles lookups; wait and try again.
-                            attempt += 1
-                            self.status = "Apple Maps asked to slow down; continuing in a minute… (\(done) of \(cells.count))"
-                            try? await Task.sleep(for: .seconds(60))
-                        } else {
-                            self.placeCache[key] = Place(country: "", state: "", town: "")
-                            break
-                        }
+                while true {
+                    guard let self, !Task.isCancelled else { return }
+                    self.status = "Looking up places with Apple Maps… \(done.formatted()) of \(cells.count.formatted())"
+                    let answer = await self.askForPlace(loc)
+                    // Stopped while waiting: stopLookingUpPlaces already saved what was found.
+                    if Task.isCancelled { return }
+                    switch answer {
+                    case .found(let place): self.placeCache[key] = place; named += 1
+                    case .nothingThere: self.placeCache[key] = Place(country: "", state: "", town: "")
+                    case .failed: break
+                    case .unreachable:
+                        attempt += 1
+                        if attempt > 5 { reachable = false; break cells }
+                        self.status = "Apple Maps isn't answering; trying again in a minute… (\(done.formatted()) of \(cells.count.formatted()))"
+                        try? await Task.sleep(for: self.lookupRetryWait)
+                        continue
                     }
+                    break
                 }
                 done += 1
-                if done % 25 == 0 || done == cells.count {
-                    self.items = self.applyPlaceCache(self.items)
-                    self.savePlaceCache()
-                }
-                try? await Task.sleep(for: .milliseconds(300))
+                guard let self else { return }
+                if done % 25 == 0 { self.keepFoundPlaces() }
+                try? await Task.sleep(for: self.lookupPause)
             }
-            guard let self else { return }
-            self.items = self.applyPlaceCache(self.items)
-            self.savePlaceCache()
+            guard let self, !Task.isCancelled else { return }
+            self.keepFoundPlaces()
             self.geocoding = false
-            self.status = Task.isCancelled ? "Stopped looking up places." : "Looked up \(done) places."
+            self.status = reachable ? "Named \(named.formatted()) of \(cells.count.formatted()) places."
+                : "Couldn't reach Apple Maps. \((cells.count - done).formatted()) places are left; click Look Up to try again later."
         }
+    }
+
+    private func keepFoundPlaces() {
+        items = applyPlaceCache(items)
+        savePlaceCache()
     }
 
     /// Place names remembered from Apple Maps (Settings → Privacy & Data).
@@ -703,21 +742,70 @@ final class Store {
         geocodeTask = nil
         if geocoding {
             geocoding = false
+            keepFoundPlaces()
             status = "Stopped looking up places."
         }
     }
 
     // MARK: Choices
 
+    /// The main window's undo manager, so ⌘Z takes back marking.
+    @ObservationIgnored weak var undoManager: UndoManager?
+
     func toggle(_ c: Choice, _ id: String) {
-        choices[id] = choices[id] == c ? nil : c
+        let new: Choice? = choices[id] == c ? nil : c
+        change([id: new], name: Store.actionName(new))
     }
 
     func set(_ c: Choice?, _ ids: Set<String>) {
-        var next = choices
-        for id in ids { next[id] = c }
-        choices = next
+        change(Dictionary(uniqueKeysWithValues: ids.map { ($0, c) }), name: Store.actionName(c))
     }
+
+    func clearChoices() {
+        change(choices.mapValues { _ in nil }, name: "Clear All Choices")
+    }
+
+    private static func actionName(_ c: Choice?) -> String { c.map { "Mark \($0.title)" } ?? "Clear Choice" }
+
+    /// Every change to choices goes through here. Only what changed is kept for undo (and redo).
+    private func change(_ new: [String: Choice?], name: String) {
+        var before: [String: Choice?] = [:]
+        var next = choices
+        var touchesAlbums = false
+        for (id, c) in new where next[id] != c {
+            before.updateValue(next[id], forKey: id)
+            if [.delete, .download].contains(next[id]) || [.delete, .download].contains(c) { touchesAlbums = true }
+            if let c { next[id] = c } else { next.removeValue(forKey: id) }
+        }
+        guard !before.isEmpty else { return }
+        choices = next
+        if albumsMade && touchesAlbums { albumsStale = true }
+        undoManager?.registerUndo(withTarget: self) { store in
+            MainActor.assumeIsolated { store.change(before, name: name) }
+        }
+        undoManager?.setActionName(name)
+    }
+
+    /// Choice albums exist in Photos (made with Make Choice Albums).
+    private(set) var albumsMade = UserDefaults.standard.bool(forKey: "albumsMade") {
+        didSet { UserDefaults.standard.set(albumsMade, forKey: "albumsMade") }
+    }
+    /// Choices changed since the albums were last made, so the albums no longer match.
+    private(set) var albumsStale = UserDefaults.standard.bool(forKey: "albumsStale") {
+        didSet { UserDefaults.standard.set(albumsStale, forKey: "albumsStale") }
+    }
+    /// Versions before 1.1 made these albums without noting it, and never took anything out of them.
+    /// Checked once, and only when Photos access was already given, so it never asks for it.
+    func findOlderChoiceAlbums() {
+        guard UserDefaults.standard.object(forKey: "albumsMade") == nil,
+              PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else { return }
+        let found = [Choice.delete, .download].contains { ChoiceAlbums.find(Store.albumPrefix + $0.title) != nil }
+        albumsMade = found
+        albumsStale = found
+    }
+
+    /// Also true with nothing marked, so albums made earlier can be emptied.
+    var canMakeAlbums: Bool { !busy && (albumsStale || markedCount(.delete) + markedCount(.download) > 0) }
 
     func marked(_ c: Choice) -> [MediaItem] {
         choices.compactMap { $0.value == c ? byID[$0.key] : nil }
@@ -774,75 +862,92 @@ final class Store {
         return out
     }
 
+    /// Makes (or updates) an album of the items marked Delete and one of those marked Download.
+    /// Items whose choice has changed are taken out of the album again.
     func makeAlbums() async {
         guard await authorize() else { return }
         busy = true
         defer { busy = false }
         var lines: [String] = []
+        var failed = false
         for c in [Choice.delete, .download] {
             let ids = marked(c).map(\.id)
-            guard !ids.isEmpty else { continue }
             let assets = fetch(ids)
             let name = Store.albumPrefix + c.title
+            let choices = choices
             do {
-                let opts = PHFetchOptions()
-                opts.predicate = NSPredicate(format: "title = %@", name)
-                let existing = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: opts).firstObject
-                try await PHPhotoLibrary.shared().performChanges {
-                    let req = existing.flatMap { PHAssetCollectionChangeRequest(for: $0) }
-                        ?? PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: name)
-                    req.addAssets(assets as NSArray)
-                }
+                // Going by the choice itself, not the open library's list: a copied or older
+                // database may not list everything that's marked.
+                let (added, removed) = try await ChoiceAlbums.sync(name, assets: assets) { choices[$0] == c }
+                if ids.isEmpty && removed == 0 { continue }
+                var line = "“\(name)”: \(assets.count.formatted()) \(assets.count == 1 ? "item" : "items")"
+                var changes: [String] = []
+                if added > 0 && added != assets.count { changes.append("\(added.formatted()) added") }
+                if removed > 0 { changes.append("\(removed.formatted()) taken out") }
                 let missing = ids.count - assets.count
-                lines.append("“\(name)”: \(assets.count) items" + (missing > 0 ? " (\(missing) not found in Photos)" : ""))
+                if missing > 0 { changes.append("\(missing.formatted()) not found in Photos") }
+                if !changes.isEmpty { line += " (" + changes.joined(separator: ", ") + ")" }
+                lines.append(line)
             } catch {
+                failed = true
                 lines.append("“\(name)” failed: \(error.localizedDescription)")
             }
         }
-        alert = ("Albums updated in Photos", lines.joined(separator: "\n"))
+        albumsMade = true
+        albumsStale = failed
+        alert = (failed ? "Some albums weren't updated" : "Albums updated in Photos",
+                 lines.isEmpty ? "Nothing needed changing." : lines.joined(separator: "\n"))
     }
 
-    func exportDownloads(to folder: URL) async {
+    // MARK: Export
+
+    @ObservationIgnored private var exportTask: Task<Void, Never>?
+    private(set) var exporting = false
+
+    func startExport(to folder: URL) {
+        guard !busy else { return }
+        exportTask = Task { await exportDownloads(to: folder) }
+    }
+
+    func cancelExport() {
+        exportTask?.cancel()
+        status = "Stopping the export…"
+    }
+
+    private func exportDownloads(to folder: URL) async {
         guard await authorize() else { return }
-        let items = marked(.download)
+        let items = marked(.download).sorted { $0.size > $1.size }
         let assets = fetch(items.map(\.id))
         busy = true
-        defer { busy = false }
-        var saved = 0, failed = 0
-        let fm = FileManager.default
-        for (i, asset) in assets.enumerated() {
-            status = "Exporting \(i + 1) of \(assets.count)… (downloads from iCloud if needed)"
-            let wanted: Set<PHAssetResourceType> = [.photo, .video, .pairedVideo, .alternatePhoto, .audio]
-            let resources = PHAssetResource.assetResources(for: asset).filter { wanted.contains($0.type) }
-            var ok = !resources.isEmpty
-            for res in resources {
-                var dest = folder.appendingPathComponent(res.originalFilename)
-                var n = 2
-                while fm.fileExists(atPath: dest.path) {
-                    let base = (res.originalFilename as NSString).deletingPathExtension
-                    let ext = (res.originalFilename as NSString).pathExtension
-                    dest = folder.appendingPathComponent("\(base) \(n)" + (ext.isEmpty ? "" : ".\(ext)"))
-                    n += 1
-                }
-                let opts = PHAssetResourceRequestOptions()
-                opts.isNetworkAccessAllowed = true
-                do {
-                    try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
-                        PHAssetResourceManager.default().writeData(for: res, toFile: dest, options: opts) { err in
-                            if let err { cont.resume(throwing: err) } else { cont.resume() }
-                        }
-                    }
-                } catch { ok = false }
+        exporting = true
+        defer { busy = false; exporting = false; status = nil }
+        let count = assets.count
+        let report = await PhotoExporter.run(assets, to: folder) { [weak self] i in
+            Task { @MainActor in
+                guard let self, self.exporting, self.exportTask?.isCancelled == false else { return }
+                self.status = "Exporting \((i + 1).formatted()) of \(count.formatted())… (downloads from iCloud if needed)"
             }
-            if ok { saved += 1 } else { failed += 1 }
         }
-        status = nil
-        let missing = items.count - assets.count
-        var msg = "Saved \(saved) of \(items.count) to \(folder.lastPathComponent)."
-        if failed > 0 { msg += " \(failed) failed." }
-        if missing > 0 { msg += " \(missing) weren't found in Photos." }
-        alert = ("Export finished", msg)
-        NSWorkspace.shared.activateFileViewerSelecting([folder])
+        let found = Set(assets.map { String($0.localIdentifier.prefix { $0 != "/" }) })
+        let missing = items.filter { !found.contains($0.id) }.map(\.name)
+        alert = Store.exportMessage(report, total: items.count, missing: missing, folder: folder.lastPathComponent)
+        if report.saved + report.already > 0 { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+    }
+
+    /// What to say after an export: how many were saved, and which ones weren't and why.
+    nonisolated static func exportMessage(_ r: PhotoExporter.Report, total: Int, missing: [String], folder: String) -> (title: String, message: String?) {
+        func some(_ list: [String]) -> String {
+            list.prefix(8).map { "• " + $0 }.joined(separator: "\n") + (list.count > 8 ? "\n…and \((list.count - 8).formatted()) more" : "")
+        }
+        var parts = ["Saved \(r.saved.formatted()) of \(total.formatted()) to “\(folder)”."]
+        if r.already > 0 { parts[0] += " \(r.already.formatted()) \(r.already == 1 ? "was" : "were") already there." }
+        if let why = r.stopped { parts.append(why + " Free some space and export to the same folder again to continue.") }
+        else if r.cancelled { parts.append("Export to the same folder again to continue where it stopped.") }
+        if !r.failed.isEmpty { parts.append("Couldn't save:\n" + some(r.failed.map { "\($0.name): \($0.reason)" })) }
+        if !missing.isEmpty { parts.append("Not found in Photos:\n" + some(missing)) }
+        let title = r.stopped != nil ? "Export stopped" : r.cancelled ? "Export cancelled"
+            : r.failed.isEmpty && missing.isEmpty ? "Export finished" : "Export finished, with some items missing"
+        return (title, parts.joined(separator: "\n\n"))
     }
 
     func deleteMarked() async {
@@ -863,6 +968,7 @@ final class Store {
             var next = choices
             for id in gone { next[id] = nil }
             choices = next
+            undoManager?.removeAllActions(withTarget: self)   // undo can't bring deleted items back
             selection.subtract(gone)
             items.removeAll { gone.contains($0.id) }
             status = "Moved \(gone.count) items to Recently Deleted in Photos."

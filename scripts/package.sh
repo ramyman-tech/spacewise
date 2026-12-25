@@ -21,6 +21,12 @@ fi
 ./build.sh
 APP="build/Spacewise.app"
 codesign --verify --strict "$APP"
+# Don't ship a build that leaves out a kind of Mac, or the protection of the hardened runtime.
+SLICES=" $(lipo -archs "$APP/Contents/MacOS/PhotosBySize") "
+[[ "$SLICES" == *" arm64 "* && "$SLICES" == *" x86_64 "* ]] \
+  || { echo "The build must hold both arm64 and x86_64 (unset ARCHS)." >&2; exit 1; }
+SIGNATURE=$(codesign -dv "$APP" 2>&1)
+[[ "$SIGNATURE" == *"flags="*"runtime"* ]] || { echo "The hardened runtime is off." >&2; exit 1; }
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Info.plist)
 ZIP="build/Spacewise.zip"
 rm -f "$ZIP"

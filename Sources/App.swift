@@ -54,6 +54,7 @@ struct PhotosBySizeApp: App {
                 .environment(store)
                 .onAppear {
                     store.applyAppearance()
+                    store.findOlderChoiceAlbums()
                     let args = CommandLine.arguments
                     if let i = args.firstIndex(of: "--open"), i + 1 < args.count {
                         store.open(URL(fileURLWithPath: args[i + 1]))
@@ -149,7 +150,7 @@ struct AppCommands: Commands {
                 .disabled(store.busy || store.visible.isEmpty)
             Divider()
             Button("Make Choice Albums in Photos") { Task { await store.makeAlbums() } }
-                .disabled(store.busy || ((store.markedCount(.delete) == 0) && (store.markedCount(.download) == 0)))
+                .disabled(!store.canMakeAlbums)
             Button("Export Originals Marked Download…") { chooseExportFolder(store) }
                 .disabled(store.busy || (store.markedCount(.download) == 0))
             Button("Delete Items Marked Delete…") { confirmDelete?.wrappedValue = true }

@@ -22,7 +22,7 @@
 - **Every photo and video, sorted by size.** Reads your Photos library and lists all of it, biggest first, with kind, length, date, the app that saved it, where it's stored, the place and the people in it.
 - **Filters that stack.** Kind, source app, location (country → state → town), people, date range, on this Mac or only in iCloud, and favorites. Pick several of each.
 - **Save Space suggestions.** Duplicates, big and old videos, slo-mo, old screenshots, huge photos, things saved from chat apps and accidental clips, each with how much space it would free. You set the thresholds.
-- **Decide, then act.** Mark items Download, Keep or Delete. Export the originals you want to keep, make review albums in Photos, or move the Delete pile to Recently Deleted in one step.
+- **Decide, then act.** Mark items Download, Keep or Delete, and undo with ⌘Z. Export the originals you want to keep, make review albums in Photos, or move the Delete pile to Recently Deleted in one step.
 - **Messages in iCloud.** Your Messages attachments are stored apart from Photos and are often a big part of iCloud storage. See them by conversation, file and year.
 - **Private by design.** Everything happens on your Mac. Nothing is uploaded, there's no account and no tracking.
 
@@ -32,7 +32,7 @@
 
 ## Requirements
 
-- macOS 14 Sonoma or later (the light and dark app icon needs macOS 26)
+- macOS 14 Sonoma or later, on Apple silicon or Intel (the light and dark app icon needs macOS 26)
 - A Photos library on the Mac. With iCloud Photos, "Optimize Mac Storage" is fine: the app reads the library's database, not the photos themselves.
 
 ## Install
@@ -97,7 +97,9 @@ The full guide is in the [documentation](https://ramyman-tech.github.io/spacewis
 | --- | --- |
 | `Sources/` | The app: SwiftUI views, the library and Messages readers, filtering, suggestions |
 | `Tools/make-icon.swift` | Draws the app icon (light and dark) as an Icon Composer file |
-| `build.sh` | Compiles, adds the icon, signs; `--install` copies it to Applications |
+| `Tests/`, `test.sh` | Tests with made-up data; run `./test.sh` |
+| `Spacewise.entitlements` | Lets the hardened app ask for Photos and Contacts |
+| `build.sh` | Compiles for Apple silicon and Intel, adds the icon, signs; `--install` copies it to Applications |
 | `install.sh` | The one-line installer: downloads the latest release and checks its signature |
 | `scripts/package.sh` | Builds `build/Spacewise.zip` for a GitHub release |
 | `scripts/make-release-cert.sh` | Creates the release signing certificate, once |
@@ -110,11 +112,11 @@ The app is plain Swift files compiled with `swiftc`; there's no Xcode project. `
 Releases are signed with a free, self-signed certificate rather than an Apple Developer ID. It doesn't remove the Gatekeeper warning for browser downloads, but it keeps the app's signature the same from release to release, so macOS keeps the Full Disk Access people gave it when they update.
 
 1. Once, on the Mac you release from: `scripts/make-release-cert.sh`. It creates the certificate in its own keychain (`~/Library/Keychains/spacewise-release.keychain-db`). **Back that keychain up**: a new certificate means a new signature, and `install.sh` pins the current one.
-2. Bump `CFBundleShortVersionString` in `Info.plist`.
+2. Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist`, and run `./test.sh`.
 3. `scripts/package.sh` builds and signs `build/Spacewise.zip`.
 4. Publish it under exactly that file name, so the "latest" download link and `install.sh` find it:
    ```bash
-   gh release create v1.0 build/Spacewise.zip --title "Spacewise 1.0" --generate-notes
+   gh release create v1.1 build/Spacewise.zip --title "Spacewise 1.1" --generate-notes
    ```
 
 ## Contributing
